@@ -3,6 +3,8 @@ on:
   schedule:
     - cron: '00 20 * * *'
 
+permissions: {}
+
 jobs:
   stale:
     name: Flag and close stale issues
