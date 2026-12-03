@@ -5,36 +5,58 @@ on:
     branches:
       - main
 
-permissions:
-  contents: write
-  pull-requests: write
+permissions: {}
 
 jobs:
   pull-request:
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
     runs-on: ubuntu-26.04
+    # Release Please creates versioned releases as well as release PRs.
     environment: release
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      major: ${{ steps.release.outputs.major }}
+      minor: ${{ steps.release.outputs.minor }}
+      release_sha: ${{ steps.release.outputs.sha }}
     steps:
     - uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
       id: release
       with:
-        token: ${{secrets.GH_OPENUI5BOT}}
+        token: ${{ secrets.GITHUB_TOKEN }}
   publish-package:
+    permissions:
+      contents: write
     needs: pull-request
-    if: ${{needs.pull-request.outputs.releases_created && toJson(fromJson(needs.pull-request.outputs.paths_released)) != '[]'}}
+    # This repository releases the root package in its manifest.
+    if: ${{ needs.pull-request.outputs.release_created == 'true' }}
     runs-on: ubuntu-26.04
+    environment: release
     steps:
     - name: Checkout
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-    - name: tag major and minor versions
-      if: ${{ steps.release.outputs.release_created }}
+      with:
+        persist-credentials: false
+        ref: ${{ needs.pull-request.outputs.release_sha }}
+    - name: Tag major and minor versions
       run: |
+        if [[ ! "$MAJOR" =~ ^[0-9]+$ || ! "$MINOR" =~ ^[0-9]+$ ]]; then
+          echo "Missing or invalid release version outputs" >&2
+          exit 1
+        fi
+        gh auth setup-git
+        # Tagger display metadata only; this does not authenticate as OpenUI5 Bot.
+        # GitHub authenticates the push using the job's GITHUB_TOKEN.
         git config user.name "OpenUI5 Bot"
         git config user.email openui5bot@users.noreply.github.com
-        git tag -d v${{ steps.release.outputs.major }} || true
-        git tag -d v${{ steps.release.outputs.major }}.${{ steps.release.outputs.minor }} || true
-        git push origin :v${{ steps.release.outputs.major }} || true
-        git push origin :v${{ steps.release.outputs.major }}.${{ steps.release.outputs.minor }} || true
-        git tag -a v${{ steps.release.outputs.major }} -m "Release v${{ steps.release.outputs.major }}"
-        git tag -a v${{ steps.release.outputs.major }}.${{ steps.release.outputs.minor }} -m "Release v${{ steps.release.outputs.major }}.${{ steps.release.outputs.minor }}"
-        git push origin v${{ steps.release.outputs.major }}
-        git push origin v${{ steps.release.outputs.major }}.${{ steps.release.outputs.minor }}
+        git tag --force --annotate "v$MAJOR" "$RELEASE_SHA" --message "Release v$MAJOR"
+        git tag --force --annotate "v$MAJOR.$MINOR" "$RELEASE_SHA" --message "Release v$MAJOR.$MINOR"
+        # Move both aliases together without deleting remote tags first.
+        git push --atomic --force origin "refs/tags/v$MAJOR" "refs/tags/v$MAJOR.$MINOR"
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        MAJOR: ${{ needs.pull-request.outputs.major }}
+        MINOR: ${{ needs.pull-request.outputs.minor }}
+        RELEASE_SHA: ${{ needs.pull-request.outputs.release_sha }}
