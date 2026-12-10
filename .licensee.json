@@ -8,7 +8,13 @@
     "blueOak": "bronze"
   },
   "packages": {
-    "callsite": "1.0.0"
+    "callsite": "1.0.0",
+    "renovate": "^45.25.3",
+    "@renovatebot/detect-tools": "^5.0.0",
+    "@cdktf/hcl2json": "^0.21.0",
+    "openpgp": "^6.3.3",
+    "backslash": "^0.2.2",
+    "semver-utils": "^1.1.4"
   },
   "corrections": true
 }
