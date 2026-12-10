@@ -4,6 +4,20 @@
         "config:recommended",
         "helpers:pinGitHubActionDigestsToSemver"
     ],
+    "customManagers": [
+        {
+            "customType": "regex",
+            "managerFilePatterns": [
+                "/^\\.github/workflows/ci\\.yml$/"
+            ],
+            "matchStrings": [
+                "npx --yes --package renovate@(?<currentValue>\\S+)"
+            ],
+            "depNameTemplate": "renovate",
+            "datasourceTemplate": "npm",
+            "versioningTemplate": "semver"
+        }
+    ],
     "rangeStrategy": "replace",
     "lockFileMaintenance": {
         "enabled": true,

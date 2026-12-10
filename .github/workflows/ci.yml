@@ -19,10 +19,10 @@ jobs:
       with:
         persist-credentials: false
         fetch-depth: 0
-    - name: Use Node.js LTS 22
+    - name: Use Node.js LTS 24
       uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
       with:
-        node-version: 22
+        node-version: 24
 
     - name: Install dependencies
       run: npm ci --engine-strict # --engine-strict is used to fail-fast if deps require node versions unsupported by the repo
@@ -45,4 +45,4 @@ jobs:
       run: npm run knip
 
     - name: Perform Renovate config validation
-      run: npx --yes --package renovate -- renovate-config-validator --no-global --strict datasources.json default.json lts.json
+      run: npx --yes --package renovate@45.25.3 -- renovate-config-validator --no-global --strict datasources.json default.json lts.json renovate.json
