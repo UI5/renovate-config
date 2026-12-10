@@ -30,8 +30,7 @@
     "prepare": "node ./.husky/skip.js || husky",
     "prettier": "prettier default.json lts.json datasources.json --write",
     "prettier:check": "prettier default.json lts.json datasources.json --check",
-    "validate:renovate": "renovate-config-validator --no-global --strict datasources.json default.json lts.json",
-    "test": "npm run prettier:check && npm run validate:renovate && npm run knip && npm run check-licenses"
+    "test": "npm run prettier:check && npm run knip && npm run check-licenses"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.2.4",
@@ -39,7 +38,6 @@
     "husky": "^9.1.7",
     "knip": "^6.45.1",
     "licensee": "^12.0.2",
-    "prettier": "3.10.1",
-    "renovate": "45.25.3"
+    "prettier": "3.10.1"
   }
 }

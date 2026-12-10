@@ -45,4 +45,4 @@ jobs:
       run: npm run knip
 
     - name: Perform Renovate config validation
-      run: npm run validate:renovate
+      run: npx --yes --package renovate@45.25.3 -- renovate-config-validator --no-global --strict datasources.json default.json lts.json renovate.json
