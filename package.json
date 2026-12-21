@@ -37,7 +37,7 @@
     "@commitlint/config-conventional": "^21.2.4",
     "husky": "^9.1.7",
     "knip": "^6.45.1",
-    "licensee": "^12.0.2",
+    "licensee": "^13.0.0",
     "prettier": "3.10.1"
   }
 }
